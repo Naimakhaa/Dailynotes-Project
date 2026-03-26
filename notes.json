@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "content": "Belajar algoritma",
+    "createdAt": "2026-03-26T08:43:25.558Z",
+    "updatedAt": "2026-03-26T08:43:25.558Z"
+  },
+  {
+    "id": 2,
+    "content": "Belajar HTML Lebih Dalam",
+    "createdAt": "2026-03-26T09:37:54.082Z",
+    "updatedAt": "2026-03-26T11:06:52.597Z"
+  },
+  {
+    "id": 3,
+    "content": "Belajar Bun lebih lebih serius",
+    "createdAt": "2026-03-26T11:47:44.815Z",
+    "updatedAt": "2026-03-26T12:39:47.118Z"
+  }
+]

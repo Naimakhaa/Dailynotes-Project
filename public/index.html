@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Notes Project</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 20px;
+      background: #f0f7fb;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .form-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 14px;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+    }
+
+    .btn-add {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-edit {
+      background: #f59e0b;
+      color: white;
+      margin-right: 6px;
+    }
+
+    .btn-delete {
+      background: #dc2626;
+      color: white;
+    }
+
+    .note {
+      background: white;
+      padding: 20px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .meta {
+      font-size: 12px;
+      color: gray;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Daily Notes</h1>
+
+  <div class="form-group">
+    <input type="text" id="noteInput" placeholder="Tulis catatan..." />
+    <button class="btn-add" onclick="addNote()">Tambah</button>
+  </div>
+
+  <div id="notesContainer"></div>
+
+  <script>
+    const API_URL = "/notes";
+
+    async function loadNotes() {
+      const response = await fetch(API_URL);
+      const result = await response.json();
+
+      const container = document.getElementById("notesContainer");
+      container.innerHTML = "";
+
+      if (!result.data || result.data.length === 0) {
+        container.innerHTML = "<p>Belum ada catatan.</p>";
+        return;
+      }
+
+      result.data.forEach((note) => {
+        const div = document.createElement("div");
+        div.className = "note";
+
+        div.innerHTML = `
+          <div><strong>${note.content}</strong></div>
+          <div class="meta">
+            ID: ${note.id} <br>
+            Dibuat: ${note.createdAt} <br>
+            Diupdate: ${note.updatedAt}
+          </div>
+          <br>
+          <button class="btn-edit" onclick="editNote(${note.id}, '${note.content.replace(/'/g, "\\'")}')">Edit</button>
+          <button class="btn-delete" onclick="deleteNote(${note.id})">Hapus</button>
+        `;
+
+        container.appendChild(div);
+      });
+    }
+
+    async function addNote() {
+      const input = document.getElementById("noteInput");
+      const content = input.value.trim();
+
+      if (!content) {
+        alert("Catatan tidak boleh kosong");
+        return;
+      }
+
+      await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ content })
+      });
+
+      input.value = "";
+      loadNotes();
+    }
+
+    async function editNote(id, oldContent) {
+      const newContent = prompt("Edit catatan:", oldContent);
+
+      if (newContent === null) return;
+      if (!newContent.trim()) {
+        alert("Catatan tidak boleh kosong");
+        return;
+      }
+
+      await fetch(`/notes/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ content: newContent })
+      });
+
+      loadNotes();
+    }
+
+    async function deleteNote(id) {
+      const yakin = confirm("Yakin ingin menghapus catatan ini?");
+      if (!yakin) return;
+
+      await fetch(`/notes/${id}`, {
+        method: "DELETE"
+      });
+
+      loadNotes();
+    }
+
+    loadNotes();
+  </script>
+</body>
+</html>
